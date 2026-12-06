@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#070d14" />
+<title>Zikirmatik</title>
+<style>
+  :root {
+    --fs: 1;
+    --bg: #070d14;
+    --ink: #eaf2ef;
+    --ink-rgb: 234, 242, 239;
+    --muted: rgba(234, 242, 239, .55);
+    --line: rgba(255, 255, 255, .09);
+    --accent: #2fd6a3;
+    --accent-rgb: 47, 214, 163;
+    --accent-deep: #25b78d;
+    --accent-ink: #04140f;
+    --gold: #e9c46a;
+    --gold-rgb: 233, 196, 106;
+    --sheet: #0c1620;
+    --pad-a: #12222b;
+    --pad-b: #0a141b;
+    --glow: rgba(47, 214, 163, .18);
+    --glow-2: rgba(233, 196, 106, .10);
+    --surface: rgba(255, 255, 255, .03);
+    --surface-2: rgba(255, 255, 255, .055);
+    --surface-3: rgba(255, 255, 255, .08);
+    --field: rgba(255, 255, 255, .05);
+    --scrim: rgba(4, 8, 12, .7);
+    --danger: #ff9a9a;
+    --danger-border: rgba(233, 100, 100, .3);
+    --danger-bg: rgba(233, 100, 100, .09);
+    color-scheme: dark;
+  }
+
+  html[data-theme="safir"] {
+    --bg: #060b16;
+    --ink: #eef4ff;
+    --ink-rgb: 238, 244, 255;
+    --muted: rgba(238, 244, 255, .56);
+    --accent: #5aa9ff;
+    --accent-rgb: 90, 169, 255;
+    --accent-deep: #2e7fd6;
+    --accent-ink: #04101f;
+    --sheet: #0b1424;
+    --pad-a: #101e34;
+    --pad-b: #080f1c;
+    --glow: rgba(90, 169, 255, .20);
+    --glow-2: rgba(233, 196, 106, .08);
+  }
+
+  html[data-theme="ametist"] {
+    --bg: #0b0713;
+    --ink: #f6efff;
+    --ink-rgb: 246, 239, 255;
+    --muted: rgba(246, 239, 255, .56);
+    --accent: #c68cff;
+    --accent-rgb: 198, 140, 255;
+    --accent-deep: #9b5de5;
+    --accent-ink: #160622;
+    --gold: #f0c987;
+    --gold-rgb: 240, 201, 135;
+    --sheet: #160f22;
+    --pad-a: #211531;
+    --pad-b: #120b1c;
+    --glow: rgba(198, 140, 255, .20);
+    --glow-2: rgba(240, 201, 135, .08);
+  }
+
+  html[data-theme="gul"] {
+    --bg: #15070d;
+    --ink: #fff0f4;
+    --ink-rgb: 255, 240, 244;
+    --muted: rgba(255, 240, 244, .56);
+    --accent: #ff7fa4;
+    --accent-rgb: 255, 127, 164;
+    --accent-deep: #e04d7c;
+    --accent-ink: #250611;
+    --gold: #f5cf8a;
+    --gold-rgb: 245, 207, 138;
+    --sheet: #210f18;
+    --pad-a: #301522;
+    --pad-b: #1a0a12;
+    --glow: rgba(255, 127, 164, .20);
+    --glow-2: rgba(245, 207, 138, .08);
+  }
+
+  html[data-theme="oled"] {
+    --bg: #000000;
+    --ink: #f2f6f4;
+    --ink-rgb: 242, 246, 244;
+    --muted: rgba(242, 246, 244, .58);
+    --line: rgba(255, 255, 255, .12);
+    --accent: #2fd6a3;
+    --accent-rgb: 47, 214, 163;
+    --accent-deep: #25b78d;
+    --accent-ink: #001a12;
+    --sheet: #000000;
+    --pad-a: #000000;
+    --pad-b: #000000;
+    --glow: rgba(0, 0, 0, 0);
+    --glow-2: rgba(0, 0, 0, 0);
+    --surface: rgba(255, 255, 255, .035);
+    --surface-2: rgba(255, 255, 255, .05);
+    --surface-3: rgba(255, 255, 255, .07);
+    --field: rgba(255, 255, 255, .045);
+    --scrim: rgba(0, 0, 0, .82);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(120% 80% at 50% -12%, var(--glow), transparent 62%),
+      radial-gradient(90% 60% at 92% 112%, var(--glow-2), transparent 62%),
+      var(--bg);
+    background-color: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    width: min(520px, 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 20px 18px 18px;
+    padding:
+      max(20px, env(safe-area-inset-top))
+      18px
+      max(18px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .top-main { flex: 1 1 auto; min-width: 0; }
+
+  .eyebrow {
+    margin: 0 0 3px;
+    font-size: min(calc(11px * var(--fs)), 15px);
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: min(calc(22px * var(--fs)), 32px);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .rounds {
+    margin: 6px 0 0;
+    font-size: min(calc(10.5px * var(--fs)), 15px);
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .rounds strong {
+    margin-left: 4px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    padding-top: 2px;
+  }
+
+  .today {
+    flex: none;
+    min-width: 52px;
+    padding: 7px 10px;
+    text-align: right;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--surface);
+  }
+
+  .today-label {
+    display: block;
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .today strong {
+    font-size: calc(17px * var(--fs));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: rgba(var(--ink-rgb), .75);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+
+  .icon-btn:hover { background: var(--surface-3); color: var(--ink); }
+  .icon-btn:active { transform: scale(.96); }
+
+  .icon-btn.mosque-btn {
+    color: var(--gold);
+    border-color: rgba(var(--gold-rgb), .38);
+    background: rgba(var(--gold-rgb), .12);
+  }
+  .icon-btn.mosque-btn:hover { background: rgba(var(--gold-rgb), .22); color: var(--gold); }
+
+  .icon-btn.on {
+    border-color: rgba(var(--accent-rgb), .45);
+    background: rgba(var(--accent-rgb), .12);
+    color: var(--accent);
+  }
+
+  /* ---------- Dhikr chips ---------- */
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex: none;
+    padding: 9px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: rgba(var(--ink-rgb), .72);
+    font: inherit;
+    font-size: calc(13px * var(--fs));
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+
+  .chip:active { transform: scale(.97); }
+
+  .chip[aria-current="true"] {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+
+  .chip.esma-tab {
+    border-color: rgba(var(--gold-rgb), .34);
+    background: rgba(var(--gold-rgb), .08);
+    color: var(--gold);
+    font-weight: 650;
+  }
+
+  .chip.esma-tab .star { margin-right: 5px; }
+
+  .chip.esma-current {
+    border-color: rgba(var(--gold-rgb), .55);
+    background: rgba(var(--gold-rgb), .18);
+    color: var(--gold);
+  }
+
+  .chip.esma-current[aria-current="true"] {
+    border-color: transparent;
+    background: linear-gradient(135deg, #c9a14f, var(--gold));
+    color: #1b1405;
+  }
+
+  /* ---------- Counter ---------- */
+  .pad-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 4px 0;
+  }
+
+  .pad-stage { position: relative; display: inline-flex; }
+
+  .pad {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(calc(100vw - 44px), 480px);
+    height: min(calc(100vw - 44px), 480px);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .12s ease;
+  }
+
+  .pad:active { transform: scale(.975); }
+
+  .ring {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  .ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+  .ring-track { stroke: rgba(255, 255, 255, .07); }
+
+  .ring-progress {
+    stroke: url(#ringGrad);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset .35s cubic-bezier(.22, .8, .3, 1);
+  }
+
+  .pad-inner {
+    position: absolute;
+    top: 26px; right: 26px; bottom: 26px; left: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 18px;
+    border: 1px solid rgba(255, 255, 255, .06);
+    border-radius: 50%;
+    background: radial-gradient(120% 120% at 50% 12%, var(--pad-a), var(--pad-b) 72%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .06),
+      0 24px 60px -26px rgba(0, 0, 0, .95),
+      0 0 90px -30px rgba(var(--accent-rgb), .35);
+    transition: box-shadow .35s ease, border-color .35s ease;
+    text-align: center;
+  }
+
+  .arabic {
+    font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", "Times New Roman", serif;
+    font-size: calc(clamp(17px, 4.6vw, 22px) * var(--fs));
+    line-height: 1.9;
+    color: rgba(var(--ink-rgb), .68);
+    direction: rtl;
+  }
+
+  .count {
+    max-width: 100%;
+    font-size: calc(clamp(68px, 19vw, 102px) * (.72 + .28 * var(--fs)));
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .count[data-digits="4"] { letter-spacing: -.055em; }
+  .count[data-digits="5"] {
+    font-size: calc(clamp(68px, 19vw, 102px) * (.48 + .2 * var(--fs)));
+  }
+
+  .count.pop { animation: pop .18s ease-out; }
+
+  @keyframes pop {
+    from { transform: scale(.92); opacity: .55; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .target {
+    font-size: calc(11.5px * var(--fs));
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pad.complete .pad-inner {
+    border-color: rgba(var(--accent-rgb), .45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .08),
+      0 0 0 1px rgba(var(--accent-rgb), .35),
+      0 0 80px -12px rgba(var(--accent-rgb), .55);
+  }
+
+  .pad.complete .count { color: var(--accent); }
+  .pad.complete { animation: celebrate .9s ease-out; }
+
+  @keyframes celebrate {
+    0% { transform: scale(.98); }
+    40% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  .sound-btn {
+    position: absolute;
+    top: 6px;
+    left: 4px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(var(--accent-rgb), .4);
+    border-radius: 50%;
+    background: var(--sheet);
+    color: var(--accent);
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .95);
+    cursor: pointer;
+    transition: transform .16s ease, opacity .16s ease, border-color .16s ease;
+  }
+
+  .sound-btn:active { transform: scale(.94); }
+  .sound-btn:disabled { opacity: .7; cursor: default; transform: none; }
+  .sound-btn.playing svg { animation: soundPulse .75s ease-in-out infinite alternate; }
+
+  @keyframes soundPulse {
+    from { transform: scale(.9); opacity: .7; }
+    to { transform: scale(1.1); opacity: 1; }
+  }
+
+  .focusable:focus { outline: none; }
+
+  .focusable:focus-visible,
+  .pad:focus-visible,
+  .chip:focus-visible,
+  .target-chip:focus-visible,
+  .btn:focus-visible,
+  .icon-btn:focus-visible,
+  .del:focus-visible,
+  .sound-btn:focus-visible,
+  .name-row:focus-visible,
+  .theme-option:focus-visible,
+  .step-btn:focus-visible {
+    outline: 2px solid rgba(var(--accent-rgb), .6);
+    outline-offset: 3px;
+  }
+
+  .hint {
+    min-height: 17px;
+    margin: 0;
+    font-size: calc(12.5px * var(--fs));
+    text-align: center;
+    color: rgba(var(--ink-rgb), .42);
+    transition: color .2s ease;
+  }
+
+  .hint.active { color: var(--accent); }
+
+  /* ---------- Targets / actions ---------- */
+  .targets {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 12px 11px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .targets-label {
+    font-size: min(calc(11px * var(--fs)), 16px);
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .target-chips { display: flex; gap: 6px; }
+
+  .target-chip {
+    min-width: 46px;
+    padding: calc(5px + 3px * var(--fs)) calc(6px + 4px * var(--fs));
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--surface);
+    color: rgba(var(--ink-rgb), .7);
+    font: inherit;
+    font-size: calc(13px * var(--fs));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+  }
+
+  .target-chip:active { transform: scale(.96); }
+
+  .target-chip[aria-pressed="true"] {
+    background: rgba(var(--accent-rgb), .15);
+    border-color: rgba(var(--accent-rgb), .45);
+    color: var(--accent);
+  }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: calc(15px * var(--fs));
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, opacity .18s ease, border-color .18s ease;
+  }
+
+  .btn:active { transform: scale(.985); }
+  .btn.ghost { background: transparent; color: rgba(var(--ink-rgb), .72); }
+  .btn.armed { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+  .btn:disabled { opacity: .35; cursor: default; transform: none; }
+
+  .caption {
+    margin: -4px 0 0;
+    font-size: min(calc(11px * var(--fs)), 16px);
+    text-align: center;
+    color: rgba(var(--ink-rgb), .3);
+  }
+
+  /* ---------- Sheets ---------- */
+  .sheet {
+    width: min(440px, calc(100vw - 28px));
+    max-width: 100%;
+    max-height: 86vh;
+    max-height: min(86dvh, 680px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 20px;
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .95);
+    overflow: hidden;
+  }
+
+  .sheet::backdrop { background: var(--scrim); }
+  .sheet[open] { animation: sheetIn .22s ease-out; }
+
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .sheet-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: 86vh;
+    max-height: min(86dvh, 680px);
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 14px 12px 16px;
+    flex: none;
+  }
+
+  .sheet-head h2 {
+    margin: 0;
+    font-size: calc(17px * var(--fs));
+    font-weight: 600;
+  }
+
+  .manage-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    list-style: none;
+    margin: 0;
+    padding: 2px 16px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .row .meta { flex: 1; min-width: 0; }
+  .row-name { margin: 0; font-size: calc(14px * var(--fs)); font-weight: 600; }
+
+  .row-sub {
+    margin: 2px 0 0;
+    font-size: calc(11.5px * var(--fs));
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .badge {
+    flex: none;
+    padding: 3px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 9.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .del {
+    flex: none;
+    padding: 8px 10px;
+    border: 1px solid var(--danger-border);
+    border-radius: 9px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    font: inherit;
+    font-size: calc(12px * var(--fs));
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+  }
+
+  .del.armed { border-color: rgba(233, 100, 100, .7); background: rgba(233, 100, 100, .2); }
+
+  .manage-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 18px;
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .form-title {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: calc(14px * var(--fs));
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .field input:focus {
+    outline: none;
+    border-color: rgba(var(--accent-rgb), .55);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12);
+  }
+
+  .form-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; }
+  .form-error { margin: 0; font-size: calc(12px * var(--fs)); color: var(--danger); display: none; }
+  .form-error.on { display: block; }
+
+  /* ---------- Reminder ---------- */
+  .manage-actions {
+    padding: 12px 16px 0;
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .reminder-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 16px 18px;
+  }
+
+  /* ---------- Namaz vakitleri sayfasi ---------- */
+  .page {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    animation: pageIn .2s ease-out;
+  }
+  @keyframes pageIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  .page-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: max(14px, env(safe-area-inset-top)) 14px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .page-head-main { flex: 1; }
+  .page-head .eyebrow { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
+  .prayer-date { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+  .prayer-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 14px 14px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .prayer-card {
+    background:
+      radial-gradient(90% 60% at 50% 0%, var(--glow), transparent 70%),
+      var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px 16px 14px;
+  }
+  .prayer-next { text-align: center; }
+  .prayer-next .eyebrow { margin: 0; font-size: 10px; letter-spacing: .18em; color: var(--gold); font-weight: 800; }
+  .prayer-next-name { margin: 4px 0 0; font-size: 22px; font-weight: 800; color: var(--ink); }
+  .prayer-next-time { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .prayer-remain { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--accent); min-height: 16px; }
+  .prayer-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .prayer-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; border-radius: 14px;
+    background: var(--field); border: 1px solid transparent;
+  }
+  .prayer-list .p-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .prayer-list .p-time { font-size: 14px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .prayer-list li.past { opacity: .55; }
+  .prayer-list li.active { background: rgba(var(--accent-rgb), .14); border-color: rgba(var(--accent-rgb), .4); }
+  .prayer-list li.active .p-name, .prayer-list li.active .p-time { color: var(--accent); }
+  .prayer-list li.next { box-shadow: 0 0 0 1px rgba(var(--gold-rgb), .4); }
+  .prayer-list li.next .p-time { color: var(--gold); }
+  .prayer-note { margin: 10px 2px 0; font-size: 11px; color: var(--muted); }
+
+  /* ---------- Esma marquee ---------- */
+  .esma-marquee {
+    background: var(--sheet); border: 1px solid var(--line);
+    border-radius: 22px; padding: 16px 14px 14px; overflow: hidden;
+  }
+  .esma-title { margin: 0 0 12px; font-size: 10px; letter-spacing: .18em; color: var(--gold); font-weight: 800; text-align: center; }
+  .esma-stage { overflow: hidden; touch-action: pan-y; }
+  .esma-card { transition: transform .4s ease, opacity .4s ease; }
+  .esma-card.out-left { transform: translateX(-70px); opacity: 0; }
+  .esma-card.out-right { transform: translateX(70px); opacity: 0; }
+  .esma-card.pre-right { transform: translateX(70px); opacity: 0; }
+  .esma-card.pre-left { transform: translateX(-70px); opacity: 0; }
+  .esma-arabic { margin: 0; text-align: center; font-size: calc(34px * var(--fs)); direction: rtl; line-height: 1.5; color: var(--ink); }
+  .esma-latin { margin: 8px 0 0; text-align: center; font-size: calc(15px * var(--fs)); font-weight: 800; color: var(--accent); }
+  .esma-meaning { margin: 4px 8px 0; text-align: center; font-size: calc(12.5px * var(--fs)); color: var(--muted); line-height: 1.5; }
+  .esma-hint { margin: 12px 0 0; text-align: center; font-size: 10.5px; color: var(--muted); opacity: .75; }
+
+  /* ---------- Ses listesi ---------- */
+  .sound-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .sound-option {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    text-align: left; padding: 11px 13px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--field); color: var(--ink);
+    font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .sound-option.on {
+    border-color: rgba(var(--accent-rgb), .45);
+    background: rgba(var(--accent-rgb), .12);
+    color: var(--accent); font-weight: 700;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .switch-text { display: flex; flex-direction: column; gap: 3px; }
+  .switch-text strong { font-size: calc(14px * var(--fs)); font-weight: 600; }
+  .switch-text small { font-size: calc(11.5px * var(--fs)); color: var(--muted); }
+
+  .switch {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 46px;
+    height: 27px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    position: relative;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 19px; height: 19px;
+    border-radius: 50%;
+    background: rgba(var(--ink-rgb), .75);
+    transition: transform .18s ease, background .18s ease;
+  }
+
+  .switch:checked { border-color: transparent; background: linear-gradient(135deg, var(--accent-deep), var(--accent)); }
+  .switch:checked::after { transform: translateX(19px); background: var(--accent-ink); }
+
+  .reminder-note {
+    margin: 0;
+    font-size: calc(11.5px * var(--fs));
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .reminder-note.warn { color: #ffb4b4; }
+
+  /* ---------- Settings ---------- */
+  .settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 4px 16px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .setting-block { display: flex; flex-direction: column; gap: 10px; }
+
+  .font-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .step-btn {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 46px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, transform .12s ease;
+  }
+
+  .step-btn:active { transform: scale(.96); background: var(--surface-3); }
+  .step-btn:disabled { opacity: .35; cursor: default; transform: none; }
+
+  .font-read {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .font-read strong { font-size: calc(17px * var(--fs)); font-variant-numeric: tabular-nums; }
+  .font-read span { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  .font-preview {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, .16);
+  }
+
+  .font-preview .arabic { color: rgba(var(--ink-rgb), .75); }
+  .preview-count { font-size: calc(26px * var(--fs)); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+  .theme-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease;
+  }
+
+  .theme-option[aria-pressed="true"] {
+    border-color: rgba(var(--accent-rgb), .55);
+    background: rgba(var(--accent-rgb), .1);
+  }
+
+  .theme-option:active { transform: scale(.98); }
+
+  .theme-swatch {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 50%;
+  }
+
+  .theme-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .theme-name { font-size: calc(12.5px * var(--fs)); font-weight: 600; }
+  .theme-desc { font-size: 10px; color: var(--muted); }
+  .theme-check { flex: none; width: 14px; font-size: 13px; color: var(--accent); opacity: 0; }
+  .theme-option[aria-pressed="true"] .theme-check { opacity: 1; }
+
+  /* ---------- Esma-i Hüsna ---------- */
+  .sheet.names-sheet {
+    width: min(560px, calc(100vw - 16px));
+    max-height: 92vh;
+    max-height: min(92dvh, 800px);
+  }
+
+  .names-sheet .sheet-inner { max-height: 92vh; max-height: min(92dvh, 800px); }
+
+  .names-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: none;
+    padding: 0 16px 10px;
+  }
+
+  .search-wrap { position: relative; }
+
+  .search-icon {
+    position: absolute;
+    top: 50%; left: 12px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 11px 12px 11px 38px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: calc(14px * var(--fs));
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: rgba(var(--accent-rgb), .55);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12);
+  }
+
+  .names-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .names-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease, transform .12s ease;
+  }
+
+  .name-row:active { transform: scale(.99); }
+
+  .name-row.selected {
+    border-color: rgba(var(--accent-rgb), .5);
+    background: rgba(var(--accent-rgb), .1);
+  }
+
+  .name-no {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 9px;
+    background: rgba(var(--gold-rgb), .1);
+    color: var(--gold);
+    font-size: calc(10.5px * var(--fs));
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name-latin {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: calc(14px * var(--fs));
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name-arabic {
+    flex: none;
+    max-width: 48%;
+    font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", "Times New Roman", serif;
+    font-size: calc(20px * var(--fs));
+    line-height: 1.3;
+    color: rgba(var(--ink-rgb), .82);
+    direction: rtl;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .name-check { flex: none; width: 16px; color: var(--accent); font-size: 14px; opacity: 0; }
+  .name-row.selected .name-check { opacity: 1; }
+
+  .name-empty {
+    margin: 8px 0 0;
+    padding: 20px;
+    text-align: center;
+    font-size: calc(13px * var(--fs));
+    color: var(--muted);
+  }
+
+  /* ---------- Eski WebView yedek bosluklari ---------- */
+  @supports not (aspect-ratio: 1 / 1) {
+    .app > * + * { margin-top: 16px; }
+    .top > * + * { margin-left: 12px; }
+    .top-right > * + * { margin-left: 7px; }
+    .chips > * + * { margin-left: 8px; }
+    .pad-wrap > * + * { margin-top: 16px; }
+    .target-chips > * + * { margin-left: 6px; }
+    .sheet-head > * + * { margin-left: 12px; }
+    .manage-list > * + * { margin-top: 8px; }
+    .row > * + * { margin-left: 10px; }
+    .manage-form > * + * { margin-top: 10px; }
+    .field > * + * { margin-top: 5px; }
+    .names-list > * + * { margin-top: 7px; }
+  }
+
+  html.fs-large .today { display: none; }
+  html.fs-large .icon-btn { width: 34px; height: 34px; border-radius: 11px; }
+  html.fs-large h1 { font-size: min(calc(22px * var(--fs)), 26px); }
+  html.fs-large .rounds {
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+
+  @media (max-width: 420px) {
+    .top { gap: 10px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 11px; }
+    .today { min-width: 46px; padding: 6px 8px; }
+    .top-right { gap: 6px; }
+  }
+
+  @media (max-width: 350px) {
+    .today { display: none; }
+    .theme-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-height: 620px) {
+    .pad {
+      width: min(calc(100vw - 44px), 78vh, 480px);
+      height: min(calc(100vw - 44px), 78vh, 480px);
+    }
+    .pad-inner { top: 18px; right: 18px; bottom: 18px; left: 18px; }
+    .app { gap: 10px; }
+  }
+</style>
+<script>
+try {
+  var saved = JSON.parse(localStorage.getItem('zikirmatik.v3') || 'null');
+  if (saved && saved.settings) {
+    if (saved.settings.theme) document.documentElement.setAttribute('data-theme', saved.settings.theme);
+    if (saved.settings.fontScale) {
+      document.documentElement.style.setProperty('--fs', String(saved.settings.fontScale));
+      if (saved.settings.fontScale >= 1.6) document.documentElement.classList.add('fs-large');
+    }
+  }
+} catch (e) {}
+</script>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <header class="top">
+      <div class="top-main">
+        <p class="eyebrow">Zikirmatik</p>
+        <h1 id="dhikrName">Sübhanallah</h1>
+        <p class="rounds">Tamamlanan hedef <strong id="roundsCount">0</strong></p>
+      </div>
+      <div class="top-right">
+        <div class="today">
+          <span class="today-label">Toplam</span>
+          <strong id="grandTotal">0</strong>
+        </div>
+        <button class="icon-btn" id="reminderBtn" type="button" aria-label="Hatırlatma ekle" title="Hatırlatma">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+            <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+          </svg>
+        </button>
+        <button class="icon-btn mosque-btn" id="mosqueBtn" type="button" aria-label="Namaz vakitleri" title="Namaz vakitleri" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 3.6c0-.9-.8-1.6-1.7-1.6-.7 0-1.2.4-1.2.9 0 .5.4.9 1 .9.6 0 1.1.4 1.1 1" />
+            <path d="M12.5 12a4.5 4.5 0 0 1 4.5 4.5v.5h-9v-.5A4.5 4.5 0 0 1 12.5 12Z" />
+            <path d="M5 17h11v4H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z" />
+            <path d="M18.5 21v-6a1.5 1.5 0 0 1 3 0v6" />
+            <circle cx="20" cy="11.4" r="1.1" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="manageBtn" type="button" aria-label="Zikirleri yönet" title="Zikirleri yönet">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h8M18 7h2M4 12h4M14 12h6M4 17h10M20 17h0" />
+            <circle cx="15" cy="7" r="2" />
+            <circle cx="11" cy="12" r="2" />
+            <circle cx="17" cy="17" r="2" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Ayarlar" title="Ayarlar" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="chips" id="chips" aria-label="Zikir seç"></nav>
+
+    <main class="pad-wrap">
+      <div class="pad-stage">
+        <button class="sound-btn" id="soundBtn" type="button" aria-label="Arapça okunuşu dinle" title="Arapça okunuşu dinle" hidden>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+          </svg>
+        </button>
+        <button class="pad focusable" id="pad" type="button" aria-label="Zikri bir artır">
+          <svg class="ring" viewBox="0 0 320 320" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" style="stop-color: var(--accent-deep)" />
+                <stop offset="100%" style="stop-color: var(--gold)" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="160" cy="160" r="148" />
+            <circle class="ring-progress" id="ringProgress" cx="160" cy="160" r="148" pathLength="100" />
+          </svg>
+          <span class="pad-inner">
+            <span class="arabic" id="dhikrArabic" lang="ar"></span>
+            <span class="count" id="count">0</span>
+            <span class="target" id="targetLabel">Hedef 33</span>
+          </span>
+        </button>
+      </div>
+      <p class="hint" id="hint" role="status">Dokun veya boşluk tuşuna bas</p>
+    </main>
+
+    <section class="targets">
+      <span class="targets-label">Hedef</span>
+      <div class="target-chips" id="targetChips"></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn ghost" id="resetBtn" type="button">Sıfırla</button>
+      <button class="btn" id="undoBtn" type="button">Geri al</button>
+    </div>
+
+    <p class="caption">Sayaçlar bu cihazda saklanır · gün değişince sıfırlanmaz</p>
+  </div>
+
+  <dialog class="sheet" id="manageDialog" aria-labelledby="manageTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="manageTitle">Zikirleri yönet</h2>
+        <button class="icon-btn" id="closeManage" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <ul class="manage-list" id="manageList"></ul>
+      <div class="manage-actions">
+        <button class="btn ghost" id="resetAllBtn" type="button">Tüm sayaçları sıfırla</button>
+      </div>
+      <form class="manage-form" id="addForm" novalidate>
+        <p class="form-title">Yeni zikir ekle</p>
+        <label class="field">
+          <span>Ad</span>
+          <input id="newName" type="text" maxlength="40" autocomplete="off" placeholder="Örn. Salât-ı Münciye" />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Arapça (isteğe bağlı)</span>
+            <input id="newArabic" type="text" maxlength="120" dir="auto" autocomplete="off" placeholder="صَلَّى اللَّهُ…" />
+          </label>
+          <label class="field">
+            <span>Hedef (0 = serbest)</span>
+            <input id="newTarget" type="number" min="0" max="99999" step="1" value="33" inputmode="numeric" />
+          </label>
+        </div>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button class="btn" type="submit">Zikri ekle</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="reminderDialog" aria-labelledby="reminderTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="reminderTitle">Hatırlatma</h2>
+        <button class="icon-btn" id="closeReminder" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="reminder-body">
+        <label class="switch-row" for="reminderEnabled">
+          <span class="switch-text">
+            <strong>Günlük hatırlatma</strong>
+            <small>Her gün seçtiğin saatte bildirim gelir.</small>
+          </span>
+          <input class="switch" type="checkbox" id="reminderEnabled" />
+        </label>
+        <label class="field">
+          <span>Saat</span>
+          <input type="time" id="reminderTime" value="20:00" />
+        </label>
+        <p class="reminder-note" id="reminderNote"></p>
+        <button class="btn" id="saveReminder" type="button">Kaydet</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="settingsTitle">Ayarlar</h2>
+        <button class="icon-btn" id="closeSettings" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="settings-body">
+        <section class="setting-block">
+          <p class="form-title">Yazı boyutu</p>
+          <div class="font-row">
+            <button class="step-btn" id="fontDown" type="button" aria-label="Yazıyı küçült">A−</button>
+            <div class="font-read" aria-live="polite">
+              <strong id="fontValue">%100</strong>
+              <span>Metin ölçeği</span>
+            </div>
+            <button class="step-btn" id="fontUp" type="button" aria-label="Yazıyı büyüt">A+</button>
+          </div>
+          <div class="font-preview" aria-hidden="true">
+            <span class="arabic">سُبْحَانَ اللَّهِ</span>
+            <span class="preview-count">33</span>
+          </div>
+        </section>
+
+        <section class="setting-block">
+          <p class="form-title">Tema</p>
+          <div class="theme-grid" id="themeGrid"></div>
+        </section>
+
+        <p class="reminder-note">Yazı boyutu %80–%200 arasında ayarlanabilir. Seçimler bu cihazda saklanır. OLED teması ekranı tamamen siyah yapar.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="updateDialog" aria-labelledby="updateTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="updateTitle">Güncelleme</h2>
+        <button class="icon-btn" id="closeUpdate" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="reminder-body update-body">
+        <p class="form-title" id="updateLine"></p>
+        <p class="reminder-note" id="updateNotes"></p>
+        <button class="btn" id="updateAction" type="button">Güncelle</button>
+        <button class="btn ghost" id="updateLater" type="button">Sonra</button>
+      </div>
+    </div>
+  </dialog>
+
+  <section class="page prayer-page" id="prayerPage" hidden aria-label="Namaz vakitleri">
+    <header class="page-head">
+      <button class="icon-btn" id="prayerBack" type="button" aria-label="Geri" title="Zikirmatik'e dön">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <div class="page-head-main">
+        <p class="eyebrow" id="prayerCityName">İstanbul</p>
+        <p class="prayer-date" id="prayerDate">—</p>
+      </div>
+      <button class="icon-btn mosque-btn" id="prayerSettingsBtn" type="button" aria-label="Vakit ayarları" title="Vakit ayarları" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="prayer-scroll">
+      <section class="prayer-card" aria-live="polite">
+        <div class="prayer-next">
+          <p class="eyebrow">SIRADAKİ VAKİT</p>
+          <p class="prayer-next-name" id="nextPrayerName">—</p>
+          <p class="prayer-next-time" id="nextPrayerTime">--:--</p>
+          <p class="prayer-remain" id="nextPrayerRemain">&nbsp;</p>
+        </div>
+        <ul class="prayer-list" id="prayerList"></ul>
+        <p class="prayer-note" id="prayerNote">Vakitler Diyanet usulüyle gösterilir.</p>
+      </section>
+
+      <section class="esma-marquee" aria-live="polite">
+        <p class="eyebrow esma-title">ESMA-İ HÜSNA</p>
+        <div class="esma-stage" id="esmaStage">
+          <div class="esma-card" id="esmaCard">
+            <p class="esma-arabic" id="esmaArabic">—</p>
+            <p class="esma-latin" id="esmaLatin">—</p>
+            <p class="esma-meaning" id="esmaMeaning">—</p>
+          </div>
+        </div>
+        <p class="esma-hint">Kaydırarak veya 15 sn bekleyerek değişir</p>
+      </section>
+
+      <button class="btn ghost" id="prayerFooterSettings" type="button">Vakit bildirim ayarları</button>
+    </div>
+  </section>
+
+  <dialog class="sheet" id="prayerSettingsDialog" aria-labelledby="prayerSettingsTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="prayerSettingsTitle">Vakit ayarları</h2>
+        <button class="icon-btn" id="closePrayerSettings" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="settings-body">
+        <section class="setting-block">
+          <p class="form-title">Şehir</p>
+          <label class="field">
+            <span>İl seçin</span>
+            <select id="prayerCitySelect"></select>
+          </label>
+        </section>
+
+        <section class="setting-block">
+          <p class="form-title">Hatırlatmalar</p>
+          <label class="switch-row" for="prayerOnEnter">
+            <span class="switch-text">
+              <strong>Vakit girdiğinde</strong>
+              <small>Vakit başlayınca bildirim gönderilir.</small>
+            </span>
+            <input class="switch" type="checkbox" id="prayerOnEnter" />
+          </label>
+          <label class="switch-row" for="prayerPreEnabled">
+            <span class="switch-text">
+              <strong>Vakitten önce hatırlat</strong>
+              <small>Vakit girmeden hatırlatma gönderilir.</small>
+            </span>
+            <input class="switch" type="checkbox" id="prayerPreEnabled" />
+          </label>
+          <label class="field" id="prayerPreField">
+            <span>Kaç dakika önce</span>
+            <select id="prayerPreMinutes">
+              <option value="5">5 dakika</option>
+              <option value="10">10 dakika</option>
+              <option value="15">15 dakika</option>
+              <option value="20">20 dakika</option>
+              <option value="30">30 dakika</option>
+              <option value="45">45 dakika</option>
+              <option value="60">60 dakika</option>
+            </select>
+          </label>
+          <label class="switch-row" for="prayerOngoing">
+            <span class="switch-text">
+              <strong>Vakitleri kalıcı bildirimde göster</strong>
+              <small>Bildirim ekranında bugünün vakitleri görünür.</small>
+            </span>
+            <input class="switch" type="checkbox" id="prayerOngoing" />
+          </label>
+        </section>
+
+        <section class="setting-block">
+          <p class="form-title">Bildirim sesi</p>
+          <ul class="sound-list" id="soundList"></ul>
+          <button class="btn ghost" id="pickRingtoneBtn" type="button">Telefonun müziklerinden seç…</button>
+        </section>
+
+        <button class="btn ghost" id="prayerTestBtn" type="button">Bildirimi dene</button>
+
+        <button class="btn" id="prayerSave" type="button">Kaydet</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet names-sheet" id="namesDialog" aria-labelledby="namesTitle">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="namesTitle">Esma-i Hüsna</h2>
+        <button class="icon-btn" id="closeNames" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="names-tools">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input class="search-input" id="namesSearch" type="search" autocomplete="off" placeholder="İsim veya Arapça ara…" aria-label="İsim ara" />
+        </div>
+        <div class="names-meta">
+          <span id="namesCount">99 isim</span>
+          <span>Bir isme dokun → aktif zikir</span>
+        </div>
+      </div>
+      <ul class="names-list" id="namesList"></ul>
+      <p class="name-empty" id="nameEmpty" hidden>Eşleşen isim bulunamadı.</p>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p style="padding:24px;text-align:center;color:#eaf2ef">Bu uygulama için JavaScript gerekir.</p>
+  </noscript>
+
+  <script src="esma_names.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
