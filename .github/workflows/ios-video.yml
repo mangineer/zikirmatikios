@@ -1,0 +1,88 @@
+name: iOS Simulator Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  video:
+    name: Build, launch, record short iOS Simulator video
+    runs-on: macos-latest
+    # Ucretsiz standard macOS runner: yalnizca public repo.
+    if: ${{ github.event.repository.private == false }}
+    env:
+      PROJECT: ZikirmatikIOS.xcodeproj
+      SCHEME: Zikirmatik
+      DERIVED_DATA: build/DerivedData
+      BUNDLE_ID: com.zikirmatik.ios
+
+    steps:
+      - name: Checkout GitHub repo
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build for iOS Simulator (no code signing)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+      - name: Boot, launch, screenshot, record short video
+        run: |
+          set -euo pipefail
+          APP="$(find "$DERIVED_DATA" -name 'Zikirmatik.app' -path '*Debug-iphonesimulator*' | head -n 1)"
+          test -n "$APP"
+
+          DEVICE="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
+          test -n "$DEVICE"
+
+          xcrun simctl shutdown all || true
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+          xcrun simctl install booted "$APP"
+          xcrun simctl launch booted "$BUNDLE_ID"
+
+          # Uygulamanın açılmasını bekle; ilk ekranı kaydet.
+          sleep 4
+          xcrun simctl io booted screenshot simulator.png
+
+          # Kisa ekran kaydi: SIGINT ile duzgun kapat.
+          xcrun simctl io booted recordVideo --codec=h264 --force simulator-video.mp4 &
+          REC_PID=$!
+          sleep 6
+          kill -INT "$REC_PID" || true
+          wait "$REC_PID" || true
+
+          test -s simulator-video.mp4
+          xcrun simctl shutdown booted || true
+          ls -lh simulator-video.mp4 simulator.png
+
+      - name: Upload short iOS Simulator video + screenshot
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-video
+          path: |
+            simulator-video.mp4
+            simulator.png
+          if-no-files-found: error
+          retention-days: 1
