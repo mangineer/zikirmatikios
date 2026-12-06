@@ -1,0 +1,79 @@
+name: iOS Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: Build, launch and screenshot iOS Simulator
+    runs-on: macos-latest
+    # Ucretsiz standard macOS runner: yalnizca public repo.
+    if: ${{ github.event.repository.private == false }}
+    env:
+      PROJECT: ZikirmatikIOS.xcodeproj
+      SCHEME: Zikirmatik
+      DERIVED_DATA: build/DerivedData
+      BUNDLE_ID: com.zikirmatik.ios
+
+    steps:
+      - name: Checkout GitHub repo
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show simulators and destinations
+        run: |
+          xcrun simctl list devices available
+          xcodebuild -project "$PROJECT" -scheme "$SCHEME" -showdestinations
+
+      - name: Build for iOS Simulator (no code signing)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+      - name: Boot simulator, install, launch, screenshot
+        run: |
+          set -euo pipefail
+          APP="$(find "$DERIVED_DATA" -name 'Zikirmatik.app' -path '*Debug-iphonesimulator*' | head -n 1)"
+          test -n "$APP"
+
+          DEVICE="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
+          test -n "$DEVICE"
+
+          xcrun simctl shutdown all || true
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+          xcrun simctl install booted "$APP"
+          xcrun simctl launch booted "$BUNDLE_ID"
+          sleep 5
+          xcrun simctl io booted screenshot simulator.png
+          xcrun simctl shutdown booted || true
+
+      - name: Upload iOS Simulator screenshot
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator
+          path: simulator.png
+          if-no-files-found: error
+          retention-days: 1
